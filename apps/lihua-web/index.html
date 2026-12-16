@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" type="image/png" href="./assets/lihua-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <title>LIHUA · Guard Sanctuary</title>
+  <style>
+    :root {
+      --glass: rgba(255, 248, 245, 0.14);
+      --glass-dark: rgba(24, 16, 22, 0.44);
+      --border: rgba(255, 255, 255, 0.34);
+      --border-soft: rgba(255, 255, 255, 0.18);
+      --ink: #ffffff;
+      --ink-soft: rgba(255, 250, 248, 0.85);
+      --ink-muted: rgba(255, 242, 238, 0.68);
+      --peach: #ffb38a;
+      --glow: #ffd1a9;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 179, 138, 0.75), transparent 48%),
+        radial-gradient(circle at 82% 24%, rgba(255, 107, 139, 0.62), transparent 52%),
+        radial-gradient(circle at 52% 88%, rgba(120, 144, 196, 0.55), transparent 58%),
+        linear-gradient(135deg, #e8998d 0%, #c98a9e 46%, #7d8fb5 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 42% at 50% 62%, rgba(255, 236, 228, 0.25), transparent 70%),
+        radial-gradient(ellipse 45% 30% at 22% 75%, rgba(255, 214, 196, 0.2), transparent 70%);
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 24px 24px;
+      gap: 18px;
+    }
+
+    /* CLEAN NAVBAR (TANPA ANGKA) */
+    .topbar {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      box-shadow: 0 12px 36px rgba(20, 10, 18, 0.16);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+    }
+
+    .brand-orb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fff, var(--peach));
+      box-shadow: 0 0 14px rgba(255, 220, 195, 0.9);
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 auto;
+    }
+
+    .nav-pill {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .nav-pill.active {
+      background: rgba(255, 255, 255, 0.94);
+      color: #1f1620;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.24);
+    }
+
+    .page {
+      display: none;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      animation: fadeSlide 0.26s ease;
+    }
+
+    .page.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      box-shadow: 0 20px 50px rgba(24, 12, 22, 0.18);
+    }
+
+    /* 1. LANDING (BERSIH & MINIMAL TOMBOL) */
+    .landing-hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      padding: 44px 40px;
+      min-height: calc(100vh - 122px);
+    }
+
+    .hero-heading {
+      font-size: clamp(2.3rem, 4.8vw, 3.8rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero-copy {
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      max-width: 50ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: #1e151d;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-light:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-frost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid var(--border);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .btn-frost:hover { background: rgba(255, 255, 255, 0.24); }
+
+    #landing-dots-canvas {
+      width: 100%;
+      height: 380px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 224, 196, 0.22), rgba(255, 255, 255, 0.03) 74%);
+      border: 1px solid var(--border-soft);
+    }
+
+    /* 2. PERCAKAPAN + 3D DOT SPHERE (PAS DI FRAME) */
+    .chat-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 430px) 1fr;
+      gap: 20px;
+      height: calc(100vh - 118px);
+      min-height: 540px;
+    }
+
+    .avatar-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .avatar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .state-pill {
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid var(--border);
+      color: #fff;
+    }
+
+    .state-pill.speaking {
+      background: rgba(255, 255, 255, 0.94);
+      color: #261420;
+      box-shadow: 0 0 22px rgba(255, 224, 190, 0.7);
+    }
+
+    .state-pill.thinking {
+      background: rgba(251, 191, 36, 0.28);
+      border-color: rgba(251, 191, 36, 0.7);
+    }
+
+    #lihua-dot-sphere {
+      flex: 1;
+      min-height: 300px;
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 222, 194, 0.22), rgba(22, 14, 24, 0.45) 76%);
+      border: 1px solid var(--border-soft);
+    }
+
+    .avatar-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--glass-dark);
+      border: 1px solid var(--border-soft);
+      font-size: 0.8rem;
+    }
+
+    .chat-box {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .chat-stream {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 6px 4px 10px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 78%;
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.bot {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-sender {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: rgba(255, 248, 245, 0.78);
+      padding: 0 10px;
+    }
+
+    .msg-bubble {
+      width: fit-content;
+      max-width: 100%;
+      padding: 13px 17px;
+      line-height: 1.6;
+      font-size: 0.93rem;
+      word-wrap: break-word;
+      box-shadow: 0 8px 24px rgba(18, 10, 16, 0.14);
+      transition: transform 0.18s ease;
+    }
+
+    .msg-bubble.user {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(255, 245, 240, 0.92));
+      color: #1f151e;
+      font-weight: 500;
+      border-radius: 20px 20px 6px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .msg-bubble.bot {
+      background: rgba(24, 15, 22, 0.56);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px 20px 20px 6px;
+      color: #fff;
+    }
+
+    .msg-bubble ul {
+      margin: 8px 0 4px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-bubble li {
+      line-height: 1.55;
+    }
+
+    .msg-bubble strong {
+      color: #ffd6ba;
+      font-weight: 700;
+    }
+
+    .msg-meta {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .chat-composer {
+      display: flex;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 999px;
+      background: var(--glass-dark);
+      border: 1px solid var(--border-soft);
+    }
+
+    .chat-field {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 8px 14px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .chat-field::placeholder { color: var(--ink-muted); }
+
+    /* 3. RADAR + METRIK SENSOR + RIGHT REALTIME DETECTION LOGS */
+    .radar-grid {
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 20px;
+      height: calc(100vh - 118px);
+      min-height: 540px;
+    }
+
+    .radar-main {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .radar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .tele-box {
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--glass-dark);
+      border: 1px solid var(--border-soft);
+    }
+
+    .tele-lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .tele-val {
+      margin-top: 4px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .radar-viewport {
+      flex: 1;
+      min-height: 280px;
+      border-radius: 22px;
+      background: radial-gradient(circle at center, rgba(255, 226, 204, 0.18), rgba(26, 17, 27, 0.42) 76%);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .radar-circle {
+      width: min(310px, 64vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background:
+        radial-gradient(circle, rgba(255, 214, 184, 0.22) 0%, transparent 68%),
+        repeating-radial-gradient(circle, transparent 0, transparent 50px, rgba(255, 255, 255, 0.18) 51px, transparent 52px);
+      position: relative;
+    }
+
+    .radar-sweep-arm {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(255, 232, 206, 0.55) 0deg 42deg, transparent 42deg 360deg);
+      animation: spinArm 3.8s linear infinite;
+    }
+
+    @keyframes spinArm {
+      to { transform: rotate(360deg); }
+    }
+
+    .radar-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 14px #fff;
+      transform: translate(-50%, -50%);
+    }
+
+    .radar-dot.warn {
+      background: var(--warn);
+      box-shadow: 0 0 14px var(--warn);
+    }
+
+    .radar-right-logs {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .logs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(52, 211, 153, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #d1fae5;
+    }
+
+    .live-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .logs-feed {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .log-card {
+      padding: 13px 15px;
+      border-radius: 18px;
+      background: var(--glass-dark);
+      border: 1px solid var(--border-soft);
+    }
+
+    .log-card.warn { border-color: rgba(251, 191, 36, 0.65); }
+
+    .log-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .log-time {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .log-body {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+
+    .log-tag {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--glow);
+    }
+
+    @media (max-width: 1024px) {
+      .landing-hero, .chat-grid, .radar-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .telemetry-strip { grid-template-columns: repeat(2, 1fr); }
+      .topbar { border-radius: 24px; flex-wrap: wrap; }
+      #lihua-dot-sphere, #landing-dots-canvas { min-height: 280px; }
+      .chat-stream, .logs-feed { max-height: 360px; }
+    }
+  
+    .chat-stream, .logs-feed {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .chat-stream::-webkit-scrollbar,
+    .logs-feed::-webkit-scrollbar {
+      display: none;
+    }
+
+  
+    .radar-dot {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 14px #ffffff, 0 0 24px rgba(255, 209, 169, 0.9);
+      transform: translate(-50%, -50%);
+      transition: top 0.65s ease, left 0.65s ease, transform 0.3s ease;
+    }
+    .radar-dot.warn {
+      background: var(--warn);
+      box-shadow: 0 0 16px var(--warn);
+    }
+    .radar-dot-tag {
+      position: absolute;
+      top: -18px;
+      left: 10px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fff;
+      background: rgba(24, 16, 22, 0.72);
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .radar-center-node {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--peach);
+      box-shadow: 0 0 12px var(--peach);
+      transform: translate(-50%, -50%);
+    }
+
+  
+    .msg-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 0 8px;
+    }
+
+    .copy-msg-btn {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: rgba(255, 250, 248, 0.92);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .copy-msg-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+
+    .copy-msg-btn.copied {
+      background: rgba(52, 211, 153, 0.28);
+      border-color: rgba(52, 211, 153, 0.7);
+      color: #d1fae5;
+    }
+
+    .msg-bubble h3, .msg-bubble h4 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffe0c8;
+      margin: 10px 0 6px 0;
+    }
+
+    .msg-bubble h3:first-child, .msg-bubble h4:first-child {
+      margin-top: 0;
+    }
+
+    .msg-bubble p {
+      margin: 0 0 8px 0;
+      line-height: 1.62;
+    }
+
+    .msg-bubble p:last-child {
+      margin-bottom: 0;
+    }
+
+    .msg-bubble ul, .msg-bubble ol {
+      margin: 6px 0 10px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-bubble ul:last-child, .msg-bubble ol:last-child {
+      margin-bottom: 0;
+    }
+
+    .msg-bubble li {
+      line-height: 1.58;
+      padding-left: 2px;
+    }
+
+    .msg-bubble code.inline-code {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.85em;
+      color: #ffd8be;
+    }
+
+    .code-wrap {
+      margin: 10px 0;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(14, 10, 16, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .code-wrap:last-child {
+      margin-bottom: 0;
+    }
+
+    .code-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.72rem;
+      color: rgba(255, 245, 240, 0.78);
+      font-family: monospace;
+    }
+
+    .code-wrap pre {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: monospace;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: #f8fafc;
+    }
+
+  
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      padding-left: 4px;
+      opacity: 0.78;
+      transition: opacity 0.18s ease;
+    }
+
+    .msg-row.bot:hover .msg-actions {
+      opacity: 1;
+    }
+
+    .icon-copy-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: rgba(255, 248, 245, 0.82);
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .icon-copy-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .icon-copy-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-copy-btn.copied {
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.16);
+    }
+
+    .code-topbar .icon-copy-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+    }
+
+  
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* === CUSTOM LOGO NAVBAR === */
+    .brand-logo-img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 8px rgba(255, 192, 203, 0.55));
+      transition: transform 0.25s ease;
+    }
+
+    .brand:hover .brand-logo-img {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    /* === HILANGKAN KOTAK OUTLINE 3D DI LANDING === */
+    #page-landing .hero-visual,
+    #page-landing .landing-orb-box,
+    #page-landing .orb-stage,
+    #landing-orb-wrap {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      backdrop-filter: none !important;
+    }
+
+    /* === PILLAR / VISI MISI AUTENTIK DI LANDING === */
+    .vision-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fff6f2;
+      margin-bottom: 16px;
+      width: fit-content;
+    }
+
+    .vision-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 22px;
+      max-width: 560px;
+    }
+
+    .pillar-item {
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: rgba(24, 15, 22, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+    }
+
+    .pillar-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffe2ce;
+      margin-bottom: 3px;
+    }
+
+    .pillar-desc {
+      font-size: 0.72rem;
+      line-height: 1.4;
+      color: rgba(255, 248, 245, 0.82);
+    }
+
+  
+    
+
+  
+    /* === REAL FLOWING LIQUID BACKGROUND === */
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .liquid-orb {
+      position: absolute;
+      border-radius: 40% 60% 65% 35% / 45% 40% 60% 55%;
+      filter: blur(36px);
+      will-change: transform, border-radius;
+    }
+
+    .liquid-orb.o1 {
+      width: 55vw;
+      height: 55vw;
+      top: -15%;
+      left: -10%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 224, 178, 0.85), rgba(255, 118, 152, 0.45) 60%, transparent 75%);
+      animation: flowLiquidA 9s ease-in-out infinite alternate;
+    }
+
+    .liquid-orb.o2 {
+      width: 60vw;
+      height: 60vw;
+      bottom: -20%;
+      right: -12%;
+      background: radial-gradient(circle at 70% 70%, rgba(132, 94, 247, 0.72), rgba(255, 107, 179, 0.48) 60%, transparent 75%);
+      animation: flowLiquidB 11s ease-in-out infinite alternate;
+    }
+
+    .liquid-orb.o3 {
+      width: 45vw;
+      height: 45vw;
+      top: 25%;
+      left: 35%;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 240, 220, 0.65), rgba(240, 101, 149, 0.35) 60%, transparent 75%);
+      animation: flowLiquidC 7.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes flowLiquidA {
+      0% {
+        transform: translate(0vw, 0vh) rotate(0deg) scale(1);
+        border-radius: 40% 60% 65% 35% / 45% 40% 60% 55%;
+      }
+      50% {
+        transform: translate(28vw, 18vh) rotate(90deg) scale(1.18);
+        border-radius: 65% 35% 40% 60% / 55% 65% 35% 45%;
+      }
+      100% {
+        transform: translate(42vw, -6vh) rotate(180deg) scale(0.92);
+        border-radius: 35% 65% 55% 45% / 40% 35% 65% 60%;
+      }
+    }
+
+    @keyframes flowLiquidB {
+      0% {
+        transform: translate(0vw, 0vh) rotate(0deg) scale(1);
+        border-radius: 58% 42% 38% 62% / 52% 48% 52% 48%;
+      }
+      50% {
+        transform: translate(-30vw, -22vh) rotate(-95deg) scale(1.2);
+        border-radius: 35% 65% 60% 40% / 42% 60% 40% 58%;
+      }
+      100% {
+        transform: translate(-45vw, 8vh) rotate(-190deg) scale(0.95);
+        border-radius: 52% 48% 42% 58% / 62% 38% 62% 38%;
+      }
+    }
+
+    @keyframes flowLiquidC {
+      0% {
+        transform: translate(-18vw, -12vh) rotate(0deg) scale(0.9);
+        border-radius: 45% 55% 62% 38% / 48% 52% 48% 52%;
+      }
+      100% {
+        transform: translate(22vw, 20vh) rotate(140deg) scale(1.22);
+        border-radius: 62% 38% 42% 58% / 58% 42% 58% 42%;
+      }
+    }
+
+    /* Buat panel kaca sedikit lebih bening agar aliran liquid di belakangnya tembus terlihat */
+    .glass-card, .topbar {
+      background: rgba(255, 255, 255, 0.14) !important;
+      backdrop-filter: blur(22px) saturate(135%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
+    }
+
+    .brand-logo-img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      border-radius: 8px;
+      filter: drop-shadow(0 2px 10px rgba(255, 210, 225, 0.65));
+    }
+
+    #landing-dots-canvas,
+    #landing-dots-canvas canvas {
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+
+  
+    /* === CYBER-SANCTUARY TYPOGRAPHY (ORBITRON + INTER) === */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    }
+
+    .brand span:last-child {
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+    }
+
+    .vision-tag {
+      font-family: 'Rajdhani', sans-serif;
+      letter-spacing: 0.16em;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+
+    .hero-heading {
+      font-family: 'Orbitron', sans-serif !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.03em;
+      line-height: 1.16 !important;
+      text-shadow: 0 4px 24px rgba(255, 224, 235, 0.28);
+    }
+
+    .pillar-title, .card-title, h2, h3 {
+      font-family: 'Rajdhani', 'Orbitron', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+  
+    /* === COMMERCIAL MULTI-DEVICE RESPONSIVE SYSTEM === */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    /* Tipografi fluida agar proporsional dari layar 360px hingga 4K */
+    .hero-heading {
+      font-size: clamp(1.85rem, 4.2vw, 3.35rem) !important;
+      word-break: break-word;
+    }
+
+    .hero-copy {
+      font-size: clamp(0.95rem, 1.35vw, 1.08rem) !important;
+      line-height: 1.65 !important;
+      max-width: 58ch;
+    }
+
+    /* Target sentuh minimal 44px agar ramah semua usia (family-friendly) */
+    .nav-pill, .btn-light, .btn-frost, button {
+      min-height: 42px;
+      touch-action: manipulation;
+    }
+
+    /* === TABLET & LAPTOP KECIL (<= 960px) === */
+    @media (max-width: 960px) {
+      .app-shell {
+        padding: 14px !important;
+        gap: 14px !important;
+      }
+
+      .topbar {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 12px 16px !important;
+        border-radius: 24px !important;
+        gap: 10px;
+      }
+
+      .landing-hero {
+        grid-template-columns: 1fr !important;
+        padding: 28px 24px !important;
+        gap: 20px !important;
+        text-align: left;
+      }
+
+      #landing-dots-canvas {
+        min-height: 250px !important;
+        height: 250px !important;
+        order: -1; /* Tampilkan visual 3D di atas judul pada layar tablet/HP */
+      }
+
+      .vision-pillars {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        max-width: 100% !important;
+      }
+
+      /* Susun vertikal grid halaman Percakapan & Radar */
+      .chat-layout, .radar-layout, .grid-2, [class*="-grid"] {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    /* === SMARTPHONE (<= 600px) === */
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 10px !important;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: stretch !important;
+        padding: 12px !important;
+        border-radius: 22px !important;
+      }
+
+      .brand {
+        justify-content: center;
+      }
+
+      .nav-pills {
+        width: 100%;
+        justify-content: space-between;
+        background: rgba(255, 255, 255, 0.12);
+        padding: 4px;
+        border-radius: 999px;
+      }
+
+      .nav-pill {
+        flex: 1;
+        text-align: center;
+        padding: 8px 10px !important;
+        font-size: 0.84rem !important;
+      }
+
+      .landing-hero {
+        padding: 22px 18px !important;
+        border-radius: 24px !important;
+      }
+
+      .vision-tag {
+        font-size: 0.72rem !important;
+        letter-spacing: 0.1em !important;
+        padding: 5px 11px !important;
+      }
+
+      #landing-dots-canvas {
+        min-height: 210px !important;
+        height: 210px !important;
+      }
+
+      .hero-cta {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px !important;
+      }
+
+      .hero-cta button {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .vision-pillars {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+      }
+
+      .pillar-item {
+        padding: 12px 14px !important;
+      }
+
+      /* Area chat tetap nyaman di layar HP */
+      .chat-stream {
+        max-height: 54vh !important;
+        padding: 12px !important;
+      }
+
+      .msg-bubble {
+        max-width: 92% !important;
+        font-size: 0.92rem !important;
+      }
+    }
+
+  
+    .typing-cursor::after {
+      content: '▍';
+      display: inline-block;
+      margin-left: 2px;
+      color: #ffe2ce;
+      animation: blinkCursor 0.75s steps(2, start) infinite;
+    }
+    @keyframes blinkCursor {
+      to { visibility: hidden; }
+    }
+
+  
+    /* === DOCUMENT DOWNLOAD CHIPS (.DOCX / .PDF) === */
+    .doc-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .doc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .doc-chip:hover {
+      background: rgba(255, 255, 255, 0.34);
+      transform: translateY(-1px);
+    }
+    .doc-chip-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(45, 24, 62, 0.48);
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+
+  
+    /* === VISION UPLOAD & IMAGE GENERATION UI === */
+    .attach-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+    .attach-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: scale(1.04);
+    }
+    .image-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      border-radius: 16px;
+      background: rgba(34, 20, 46, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      font-size: 0.82rem;
+    }
+    .image-preview-bar.active {
+      display: flex;
+    }
+    .image-preview-bar img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .image-preview-remove {
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .chat-bubble-img {
+      display: block;
+      max-width: 280px;
+      max-height: 280px;
+      width: 100%;
+      border-radius: 14px;
+      margin-top: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      object-fit: cover;
+    }
+    .gen-img-card {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gen-img-card img {
+      max-width: 320px;
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="liquid-orb o1"></div>
+    <div class="liquid-orb o2"></div>
+    <div class="liquid-orb o3"></div>
+  </div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand" onclick="switchPage('landing')">
+        <img src="./assets/lihua-logo.png" alt="Lihua" class="brand-logo-img" />
+        <span>LIHUA</span>
+      </div>
+
+      <nav class="nav-pills" aria-label="Navigasi">
+        <button class="nav-pill active" data-page="landing">Landing</button>
+        <button class="nav-pill" data-page="chat">Percakapan</button>
+        <button class="nav-pill" data-page="radar">Radar</button>
+      </nav>
+    </header>
+
+    <!-- 1. LANDING -->
+    <section id="page-landing" class="page active">
+      <div class="glass-card landing-hero">
+        <div>
+          <div class="vision-tag">CYBER-SANCTUARY · SPATIAL &amp; VOICE INTELLIGENCE</div>
+          <h1 class="hero-heading">Lihua Guard<br/>Sanctuary.</h1>
+          <p class="hero-copy">
+            Lihua menyatukan penalaran adaptif, resonansi suara alami Xiaoxiao, dan pemindaian
+            radar RF real-time dalam satu ruang kerja tenang yang dirancang untuk berpikir jernih.
+          </p>
+          <div class="hero-cta">
+            <button class="btn-light" onclick="switchPage('chat')">Mulai Percakapan</button>
+            <button class="btn-frost" onclick="switchPage('radar')">Buka Radar</button>
+          </div>
+          <div class="vision-pillars">
+            <div class="pillar-item">
+              <div class="pillar-title">Penalaran Jernih</div>
+              <div class="pillar-desc">Analisis terstruktur untuk logika, kode, dan riset presisi.</div>
+            </div>
+            <div class="pillar-item">
+              <div class="pillar-title">Resonansi Xiaoxiao</div>
+              <div class="pillar-desc">Sintesis suara natural yang menyatu dengan visual 3D.</div>
+            </div>
+            <div class="pillar-item">
+              <div class="pillar-title">Kesadaran Spasial</div>
+              <div class="pillar-desc">Telemetri sinyal dan deteksi target radar secara langsung.</div>
+            </div>
+          </div>
+        </div>
+        <div id="landing-dots-canvas"></div>
+      </div>
+    </section>
+
+    <!-- 2. PERCAKAPAN + 3D DOT SPHERE + XIAOXIAO -->
+    <section id="page-chat" class="page">
+      <div class="chat-grid">
+        <div class="glass-card avatar-card">
+          <div class="avatar-top">
+            <span style="font-size:0.82rem; font-weight:700; letter-spacing:0.08em;">LIHUA 3D</span>
+            <span class="state-pill" id="avatar-state-pill">IDLE</span>
+          </div>
+
+          <div id="lihua-dot-sphere"></div>
+
+          <div class="avatar-bottom">
+            <span id="avatar-status-text">Xiaoxiao siap berbicara.</span>
+            <button class="btn-frost" style="padding:6px 12px; font-size:0.76rem;" id="tts-toggle" type="button">
+              Xiaoxiao: ON
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card chat-box">
+          <div class="chat-stream" id="chat-stream">
+            <div class="msg-row bot">
+              <span class="msg-sender">Lihua</span>
+              <div class="msg-bubble bot" data-raw="Halo! Silakan kirim pesan. Saat saya berbicara, bola titik-titik 3D akan merespons mengikuti suara Xiaoxiao.">Halo! Silakan kirim pesan. Saat saya berbicara, bola titik-titik 3D akan merespons mengikuti suara Xiaoxiao.</div>
+              <div class="msg-actions">
+                <button type="button" class="icon-copy-btn" title="Salin" aria-label="Salin" onclick="copyBubbleText(this)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="image-preview-bar" id="image-preview-bar">
+            <img id="image-preview-thumb" src="" alt="Preview lampiran" />
+            <span id="image-preview-name">Foto siap dianalisis Lihua</span>
+            <button type="button" class="image-preview-remove" id="image-preview-remove" title="Hapus foto">&times;</button>
+          </div>
+          <form class="chat-composer" id="chat-composer">
+            <input type="file" id="chat-image-input" accept="image/*,.pdf,.docx,.txt,.md,.csv" hidden />
+            <button type="button" class="attach-btn" id="chat-attach-btn" title="Unggah foto untuk dianalisis" aria-label="Unggah foto">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            </button>
+            <input
+              type="text"
+              class="chat-field"
+              id="chat-field"
+              placeholder="Ketik pesan, tempel foto, atau minta gambar..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-light" id="chat-submit">Kirim</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RADAR + METRIK + RIGHT REALTIME LOGS -->
+    <section id="page-radar" class="page">
+      <div class="radar-grid">
+        <div class="glass-card radar-main">
+          <div class="radar-head">
+            <h2 style="font-size:1.2rem;">Radar & Telemetri Sensor</h2>
+            <button class="btn-frost" style="padding:8px 14px; font-size:0.8rem;" id="refresh-radar-btn" type="button">
+              Refresh
+            </button>
+          </div>
+
+          <div class="telemetry-strip">
+            <div class="tele-box">
+              <div class="tele-lbl">SSID / Kanal</div>
+              <div class="tele-val" id="tele-ssid">-</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-lbl">Signal</div>
+              <div class="tele-val" id="tele-signal">-</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-lbl">Variance</div>
+              <div class="tele-val" id="tele-var">-</div>
+            </div>
+            <div class="tele-box">
+              <div class="tele-lbl">Targets</div>
+              <div class="tele-val" id="tele-targets">-</div>
+            </div>
+          </div>
+
+          <div class="radar-viewport">
+            <div class="radar-circle" id="radar-circle">
+              <div class="radar-sweep-arm"></div>
+              <div class="radar-center-node" title="Lihua Sensor Origin"></div>
+              <div id="radar-targets-layer"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--ink-muted);">
+            <span>Ports :3000 · :8080 · :8081</span>
+            <span id="radar-sync-label">Sinkronisasi aktif</span>
+          </div>
+        </div>
+
+        <aside class="glass-card radar-right-logs" aria-label="Catatan laporan terdeteksi real-time">
+          <div class="logs-header">
+            <div>
+              <div style="font-weight:700; font-size:0.98rem;">Laporan Deteksi Real-Time</div>
+              <div style="font-size:0.76rem; color:var(--ink-muted);">Catatan sensor terdeteksi</div>
+            </div>
+            <span class="live-pill"><span class="live-pulse"></span>LIVE</span>
+          </div>
+
+          <div class="logs-feed" id="logs-feed"></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const HOST = window.location.hostname || "127.0.0.1";
+    const BRIDGE_URL = `http://${HOST}:8081`;
+
+    let avatarMode = "idle";
+    let xiaoxiaoOn = true;
+    let currentAudio = null;
+
+    function setAvatarMode(mode, statusMsg = "") {
+      avatarMode = mode;
+      window.__lihuaSpeakState = mode;
+      const pill = document.getElementById("avatar-state-pill");
+      const label = document.getElementById("avatar-status-text");
+      if (pill) {
+        pill.textContent = mode.toUpperCase();
+        pill.className = `state-pill ${mode}`;
+      }
+      if (label) {
+        if (statusMsg) label.textContent = statusMsg;
+        else if (mode === "speaking") label.textContent = "Xiaoxiao sedang berbicara...";
+        else if (mode === "thinking") label.textContent = "Lihua sedang berpikir...";
+        else label.textContent = "Xiaoxiao siap berbicara.";
+      }
+    }
+
+    function switchPage(pageName) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-pill").forEach(b => b.classList.remove("active"));
+
+      const targetPage = document.getElementById(`page-${pageName}`);
+      const targetPill = document.querySelector(`.nav-pill[data-page="${pageName}"]`);
+      if (targetPage) targetPage.classList.add("active");
+      if (targetPill) targetPill.classList.add("active");
+
+      setTimeout(() => {
+        if (window.__resizeLandingDots) window.__resizeLandingDots();
+        if (window.__resizeLihuaDots) window.__resizeLihuaDots();
+      }, 60);
+    }
+
+    document.querySelectorAll(".nav-pill").forEach(btn => {
+      btn.addEventListener("click", () => switchPage(btn.dataset.page));
+    });
+
+    const ttsBtn = document.getElementById("tts-toggle");
+    ttsBtn.addEventListener("click", () => {
+      xiaoxiaoOn = !xiaoxiaoOn;
+      ttsBtn.textContent = `Xiaoxiao: ${xiaoxiaoOn ? "ON" : "OFF"}`;
+      if (!xiaoxiaoOn && currentAudio) {
+        try { currentAudio.pause(); } catch (_) {}
+        currentAudio = null;
+        if (avatarMode === "speaking") setAvatarMode("idle");
+      }
+    });
+
+    async function speakWithXiaoxiao(speakText) {
+      const clean = String(speakText || "").trim();
+      if (!clean || !xiaoxiaoOn) {
+        setAvatarMode("idle");
+        return;
+      }
+
+      const fallbackMs = Math.min(6500, Math.max(1800, clean.length * 55));
+      setAvatarMode("thinking", "Menyiapkan suara Xiaoxiao...");
+
+      try {
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio = null;
+        }
+        const res = await fetch(`${BRIDGE_URL}/tts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: clean })
+        });
+        if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        currentAudio = audio;
+
+        let done = false;
+        let safetyTimer = null;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          if (safetyTimer) clearTimeout(safetyTimer);
+          URL.revokeObjectURL(url);
+          if (currentAudio === audio) currentAudio = null;
+          if (avatarMode === "speaking" || avatarMode === "thinking") setAvatarMode("idle");
+        };
+
+        // Mulai gerakan avatar 3D persis saat suara pertama terdengar
+        audio.onplay = () => {
+          if (!done) setAvatarMode("speaking", "Xiaoxiao sedang berbicara...");
+        };
+        audio.onloadedmetadata = () => {
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            safetyTimer = setTimeout(finish, Math.ceil(audio.duration * 1000) + 1500);
+          }
+        };
+        audio.onended = finish;
+        audio.onerror = finish;
+        await audio.play();
+      } catch (_) {
+        setAvatarMode("speaking", "Xiaoxiao sedang berbicara...");
+        setTimeout(() => {
+          if (avatarMode === "speaking") setAvatarMode("idle");
+        }, fallbackMs);
+      }
+    }
+
+    const chatStream = document.getElementById("chat-stream");
+    const chatComposer = document.getElementById("chat-composer");
+    const chatField = document.getElementById("chat-field");
+    const chatSubmit = document.getElementById("chat-submit");
+
+    const COPY_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+    const CHECK_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+    async function copyTextSafe(text, btn) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      let ok = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(clean);
+          ok = true;
+        }
+      } catch (_) {}
+
+      if (!ok) {
+        const ta = document.createElement("textarea");
+        ta.value = clean;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      if (ok && btn) {
+        btn.innerHTML = CHECK_ICON_SVG;
+        btn.title = "Tersalin";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.innerHTML = COPY_ICON_SVG;
+          btn.title = "Salin";
+          btn.classList.remove("copied");
+        }, 1600);
+      }
+    }
+
+    window.copyBubbleText = function(btn) {
+      const row = btn.closest(".msg-row");
+      const bubble = row ? row.querySelector(".msg-bubble") : null;
+      const raw = bubble ? (bubble.dataset.raw || bubble.innerText) : "";
+      copyTextSafe(raw, btn);
+    };
+
+    window.copyCodeBlock = function(btn) {
+      const wrap = btn.closest(".code-wrap");
+      const codeEl = wrap ? wrap.querySelector("code") : null;
+      copyTextSafe(codeEl ? codeEl.textContent : "", btn);
+    };
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatInlineMd(text) {
+      return text
+        .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
+
+    function renderTextSegment(segment) {
+      const lines = escapeHtml(segment).split(/\r?\n/);
+      const out = [];
+      let listType = null;
+
+      const closeList = () => {
+        if (listType) {
+          out.push(`</${listType}>`);
+          listType = null;
+        }
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          closeList();
+          continue;
+        }
+
+        const headingMatch = line.match(/^#{1,4}\s+(.*)$/);
+        const ulMatch = line.match(/^(?:[-*•])\s+(.*)$/);
+        const olMatch = line.match(/^(\d+)[.)]\s+(.*)$/);
+
+        if (headingMatch) {
+          closeList();
+          out.push(`<h3>${formatInlineMd(headingMatch[1])}</h3>`);
+        } else if (ulMatch) {
+          if (listType !== "ul") {
+            closeList();
+            out.push("<ul>");
+            listType = "ul";
+          }
+          out.push(`<li>${formatInlineMd(ulMatch[1])}</li>`);
+        } else if (olMatch) {
+          if (listType !== "ol") {
+            closeList();
+            out.push("<ol>");
+            listType = "ol";
+          }
+          out.push(`<li>${formatInlineMd(olMatch[2])}</li>`);
+        } else {
+          closeList();
+          out.push(`<p>${formatInlineMd(line)}</p>`);
+        }
+      }
+      closeList();
+      return out.join("");
+    }
+
+    function formatCleanMessage(rawText) {
+      const src = String(rawText || "").trim();
+      if (!src) return "";
+
+      const parts = src.split(/(```[\s\S]*?```)/g);
+      return parts.map(part => {
+        if (part.startsWith("```") && part.endsWith("```")) {
+          const inner = part.slice(3, -3);
+          const firstNewline = inner.indexOf("\n");
+          let lang = "kode";
+          let codeBody = inner;
+          if (firstNewline !== -1) {
+            const maybeLang = inner.slice(0, firstNewline).trim();
+            if (maybeLang && maybeLang.length <= 20 && !maybeLang.includes(" ")) {
+              lang = maybeLang;
+              codeBody = inner.slice(firstNewline + 1);
+            }
+          }
+          return (
+            `<div class="code-wrap">` +
+              `<div class="code-topbar"><span>${escapeHtml(lang)}</span>` +
+              `<button type="button" class="icon-copy-btn" title="Salin kode" aria-label="Salin kode" onclick="copyCodeBlock(this)">${COPY_ICON_SVG}</button></div>` +
+              `<pre><code>${escapeHtml(codeBody.trim())}</code></pre>` +
+            `</div>`
+          );
+        }
+        return renderTextSegment(part);
+      }).join("");
+    }
+
+    function addBubble(who, text) {
+      const cleanRaw = String(text || "").trim();
+      const row = document.createElement("div");
+      row.className = `msg-row ${who}`;
+
+      const sender = document.createElement("span");
+      sender.className = "msg-sender";
+      sender.textContent = who === "user" ? "Anda" : "Lihua";
+      row.appendChild(sender);
+
+      const div = document.createElement("div");
+      div.className = `msg-bubble ${who}`;
+      div.dataset.raw = cleanRaw;
+
+      if (who === "bot") {
+        div.innerHTML = formatCleanMessage(cleanRaw);
+      } else {
+        div.textContent = cleanRaw;
+      }
+
+      row.appendChild(div);
+
+      if (who === "bot") {
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "icon-copy-btn";
+        copyBtn.title = "Salin";
+        copyBtn.setAttribute("aria-label", "Salin");
+        copyBtn.innerHTML = COPY_ICON_SVG;
+        copyBtn.onclick = () => copyBubbleText(copyBtn);
+
+        actions.appendChild(copyBtn);
+        row.appendChild(actions);
+      }
+
+      chatStream.appendChild(row);
+      chatStream.scrollTop = chatStream.scrollHeight;
+      return div;
+    }
+
+    const chatImageInput = document.getElementById("chat-image-input");
+    const chatAttachBtn = document.getElementById("chat-attach-btn");
+    const imagePreviewBar = document.getElementById("image-preview-bar");
+    const imagePreviewThumb = document.getElementById("image-preview-thumb");
+    const imagePreviewName = document.getElementById("image-preview-name");
+    const imagePreviewRemove = document.getElementById("image-preview-remove");
+    let pendingImageDataUrl = "";
+
+    function clearPendingImage() {
+      pendingImageDataUrl = "";
+      if (chatImageInput) chatImageInput.value = "";
+      imagePreviewBar.classList.remove("active");
+      imagePreviewThumb.src = "";
+    }
+
+    function loadCompressedImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1024;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          pendingImageDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          imagePreviewThumb.src = pendingImageDataUrl;
+          imagePreviewName.textContent = file.name || "Gambar dari clipboard";
+          imagePreviewBar.classList.add("active");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    chatAttachBtn.addEventListener("click", () => chatImageInput.click());
+    chatImageInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) loadCompressedImageFile(e.target.files[0]);
+    });
+    imagePreviewRemove.addEventListener("click", clearPendingImage);
+    chatField.addEventListener("paste", (e) => {
+      const items = (e.clipboardData || {}).items || [];
+      for (const it of items) {
+        if (it.type && it.type.startsWith("image/")) {
+          loadCompressedImageFile(it.getAsFile());
+          break;
+        }
+      }
+    });
+
+    chatComposer.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = chatField.value.trim();
+      const attachedImg = pendingImageDataUrl;
+      if (!text && !attachedImg) return;
+
+      const userBubble = addBubble("user", text || "Tolong analisis foto ini.");
+      if (attachedImg) {
+        const uImg = document.createElement("img");
+        uImg.className = "chat-bubble-img";
+        uImg.src = attachedImg;
+        userBubble.appendChild(uImg);
+      }
+
+      chatField.value = "";
+      clearPendingImage();
+      chatSubmit.disabled = true;
+      setAvatarMode("thinking", attachedImg ? "Lihua sedang menganalisis foto..." : "Lihua sedang berpikir...");
+
+      const pending = addBubble("bot", attachedImg ? "Sedang menganalisis foto..." : "Sedang memproses...");
+
+      try {
+        const res = await fetch(`${BRIDGE_URL}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text || "Tolong analisis gambar ini secara detail.",
+            image: attachedImg || undefined
+          })
+        });
+        const data = await res.json();
+        const reply = data.reply_id || data.reply || data.response || JSON.stringify(data);
+        const speechZh = data.speech_zh || "";
+
+        pending.dataset.raw = String(reply || '').trim();
+        pending.innerHTML = formatCleanMessage(reply);
+        if (Array.isArray(data.images) && data.images.length > 0) {
+          data.images.forEach((im) => {
+            const card = document.createElement("div");
+            card.className = "gen-img-card";
+            card.innerHTML = `
+              <img src="${im.url}" alt="${im.name || 'Generated Image'}" />
+              <a class="doc-chip" href="${im.url}" download="${im.name || 'Lihua_Art.jpg'}">
+                <span class="doc-chip-badge">IMAGE</span><span>Unduh ${im.name || 'Gambar'}</span>
+              </a>
+            `;
+            pending.appendChild(card);
+          });
+        }
+        if (Array.isArray(data.files) && data.files.length > 0) {
+          const chipWrap = document.createElement("div");
+          chipWrap.className = "doc-chip-list";
+          data.files.forEach((f) => {
+            const a = document.createElement("a");
+            a.className = "doc-chip";
+            a.href = f.url;
+            a.download = f.name || "laporan";
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.innerHTML = `<span class="doc-chip-badge">${f.format || "FILE"}</span><span>Unduh ${f.name}</span>`;
+            chipWrap.appendChild(a);
+          });
+          pending.appendChild(chipWrap);
+        }
+
+        await speakWithXiaoxiao(speechZh || reply);
+      } catch (err) {
+        pending.textContent = `Gagal terhubung ke bridge: ${err.message}`;
+        setAvatarMode("idle");
+      } finally {
+        chatSubmit.disabled = false;
+        chatStream.scrollTop = chatStream.scrollHeight;
+      }
+    });
+
+    const logsFeed = document.getElementById("logs-feed");
+    const radarSyncLabel = document.getElementById("radar-sync-label");
+    const seenLogs = new Set();
+
+    function nowClock() {
+      return new Date().toLocaleTimeString("id-ID", { hour12: false });
+    }
+
+    const radarState = {
+      ssid: "-",
+      signal: 0,
+      variance: 0,
+      targets: 0,
+      angles: []
+    };
+
+    function parseRfSummary(summaryText) {
+      const ssidMatch = summaryText.match(/SSID=([^|\n]+)/i);
+      const sigMatch = summaryText.match(/Signal=([0-9.]+)/i);
+      const varMatch = summaryText.match(/Var=([0-9.]+)/i);
+      const tgtMatch = summaryText.match(/Targets=([0-9]+)/i);
+      if (!ssidMatch && !sigMatch && !varMatch && !tgtMatch) return null;
+
+      return {
+        ssid: ssidMatch ? ssidMatch[1].trim() : radarState.ssid,
+        signal: sigMatch ? parseFloat(sigMatch[1]) : radarState.signal,
+        variance: varMatch ? parseFloat(varMatch[1]) : radarState.variance,
+        targets: tgtMatch ? parseInt(tgtMatch[1], 10) : radarState.targets
+      };
+    }
+
+    function renderDynamicRadarTargets() {
+      const layer = document.getElementById("radar-targets-layer");
+      if (!layer) return;
+
+      const count = Math.max(0, Math.min(20, radarState.targets || 0));
+      while (radarState.angles.length < count) {
+        const idx = radarState.angles.length;
+        radarState.angles.push((idx * 2.39996) + 0.6); // sebaran sudut golden-angle
+      }
+      if (radarState.angles.length > count) {
+        radarState.angles.length = count;
+      }
+
+      // Signal tinggi (mis. 98%) => dekat pusat (radius ~14%), Signal rendah => dekat tepi luar (~44%)
+      const clampedSig = Math.max(0, Math.min(100, radarState.signal || 50));
+      const baseRadiusPct = 12 + ((100 - clampedSig) / 100) * 32;
+      const varVal = radarState.variance || 0;
+      const isAlert = varVal >= 3.0;
+
+      layer.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        // Geser sudut halus sesuai variance RF agar titik bergerak real-time saat ada pergerakan/fluktuasi
+        const delta = (0.04 + Math.min(0.45, varVal * 0.035)) * (i % 2 === 0 ? 1 : -0.8);
+        radarState.angles[i] = (radarState.angles[i] + delta) % (Math.PI * 2);
+
+        const radialOffset = ((i % 3) - 1) * 4.5 + Math.sin(radarState.angles[i] * 2) * Math.min(6, varVal * 0.6);
+        const r = Math.max(8, Math.min(45, baseRadiusPct + radialOffset));
+        const x = 50 + Math.cos(radarState.angles[i]) * r;
+        const y = 50 + Math.sin(radarState.angles[i]) * r;
+
+        const dot = document.createElement("span");
+        dot.className = `radar-dot${isAlert ? " warn" : ""}`;
+        dot.style.left = `${x.toFixed(1)}%`;
+        dot.style.top = `${y.toFixed(1)}%`;
+
+        const tag = document.createElement("span");
+        tag.className = "radar-dot-tag";
+        tag.textContent = `TGT-${String(i + 1).padStart(2, "0")}`;
+        dot.appendChild(tag);
+
+        layer.appendChild(dot);
+      }
+    }
+
+    function applyLatestTelemetry(parsed) {
+      if (!parsed) return;
+      radarState.ssid = parsed.ssid;
+      radarState.signal = parsed.signal;
+      radarState.variance = parsed.variance;
+      radarState.targets = parsed.targets;
+
+      document.getElementById("tele-ssid").textContent = parsed.ssid || "-";
+      document.getElementById("tele-signal").textContent = `${parsed.signal}%`;
+      document.getElementById("tele-var").textContent = parsed.variance.toFixed(2);
+      document.getElementById("tele-targets").textContent = String(parsed.targets);
+      renderDynamicRadarTargets();
+    }
+
+    function appendDetectionReport({ title, summary, tag = "", severity = "normal", timestamp = "" }) {
+      const key = `${title}|${summary}|${timestamp}`;
+      if (seenLogs.has(key)) return;
+      seenLogs.add(key);
+
+      const card = document.createElement("article");
+      card.className = `log-card ${severity}`;
+
+      const top = document.createElement("div");
+      top.className = "log-title-row";
+
+      const titleEl = document.createElement("span");
+      titleEl.textContent = title;
+
+      const timeEl = document.createElement("span");
+      timeEl.className = "log-time";
+      timeEl.textContent = timestamp || nowClock();
+
+      top.appendChild(titleEl);
+      top.appendChild(timeEl);
+      card.appendChild(top);
+
+      const bodyEl = document.createElement("div");
+      bodyEl.className = "log-body";
+      bodyEl.textContent = summary;
+      card.appendChild(bodyEl);
+
+      if (tag) {
+        const tagEl = document.createElement("div");
+        tagEl.className = "log-tag";
+        tagEl.textContent = tag;
+        card.appendChild(tagEl);
+      }
+
+      logsFeed.prepend(card);
+      while (logsFeed.children.length > 60) {
+        logsFeed.removeChild(logsFeed.lastChild);
+      }
+    }
+
+    async function syncRadarDetections() {
+      let reachable = false;
+      try {
+        const rfRes = await fetch("http://localhost:8082/rf-status", { cache: "no-store" });
+        if (rfRes.ok) {
+          reachable = true;
+          const rfJson = await rfRes.json();
+          const rf = rfJson.rf || rfJson;
+          if (rf && rf.ssid) {
+            const tCount = Array.isArray(rf.targets) ? rf.targets.length : (Number(rf.targets) || 0);
+            applyLatestTelemetry({
+              ssid: rf.ssid,
+              signal: Number(rf.signal_pct) || 0,
+              variance: Number(rf.variance) || 0,
+              targets: tCount
+            });
+          }
+        }
+      } catch (_) {}
+      try {
+        const r = await fetch(`${BRIDGE_URL}/detections`, { cache: "no-store" });
+        if (r.ok) {
+          reachable = true;
+          const d = await r.json();
+          const list = Array.isArray(d.detections) ? d.detections : [];
+          let latestParsed = null;
+
+          for (const item of list) {
+            if (!item || typeof item !== "object") continue;
+            const title = item.title || item.label || item.class_name || "Deteksi Sensor";
+            const summary = item.detail || item.message || item.summary || JSON.stringify(item);
+            const parsed = parseRfSummary(summary);
+            if (parsed) latestParsed = parsed;
+
+            const isWarn = (parsed && parsed.variance >= 3.0) || /warn|alert|offline|anomali|high/i.test(String(item.severity || summary));
+            appendDetectionReport({
+              title: String(title),
+              summary: String(summary),
+              tag: parsed ? `Signal ${parsed.signal}% · Var ${parsed.variance} · Targets ${parsed.targets}` : (item.confidence ? `Status: ${item.confidence}` : "Radar / Sensor"),
+              severity: isWarn ? "warn" : "normal",
+              timestamp: item.timestamp || ""
+            });
+          }
+
+          if (latestParsed) {
+            applyLatestTelemetry(latestParsed);
+          }
+        }
+      } catch (_) {}
+
+      if (radarSyncLabel) radarSyncLabel.textContent = `Sinkronisasi: ${nowClock()}`;
+    }
+
+    document.getElementById("refresh-radar-btn").addEventListener("click", syncRadarDetections);
+    syncRadarDetections();
+    setInterval(syncRadarDetections, 1500);
+  
+    // === NATURAL HUMAN TYPING ANIMATION ===
+    async function typeHumanMessage(targetEl, fullText, renderFinalFn) {
+      if (!targetEl) return;
+      targetEl.classList.add('typing-cursor');
+      let current = '';
+      const chars = Array.from(fullText);
+
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        current += ch;
+        targetEl.textContent = current;
+
+        // Auto-scroll lembut mengikuti ketikan
+        const stream = targetEl.closest('.chat-stream') || document.getElementById('chat-stream');
+        if (stream) stream.scrollTop = stream.scrollHeight;
+
+        // Ritme ketikan manusia: jeda lebih lama pada tanda baca & baris baru
+        let delay = 14 + Math.random() * 16;
+        if (ch === ',' || ch === ';' || ch === ':') delay += 95;
+        else if (ch === '.' || ch === '!' || ch === '?') delay += 175;
+        else if (ch === '\n') delay += 120;
+
+        // Percepat sedikit jika teks sangat panjang agar tetap responsif
+        if (chars.length > 450) delay *= 0.55;
+
+        await new Promise(r => setTimeout(r, delay));
+      }
+
+      targetEl.classList.remove('typing-cursor');
+      if (typeof renderFinalFn === 'function') {
+        renderFinalFn(targetEl, fullText);
+      }
+    }
+
+  </script>
+
+  <!-- 3D SPHERICAL DOT-MATRIX (PROPORSIONAL & TIDAK TERPOTONG) -->
+  <script type="module">
+    import * as THREE from "https://esm.sh/three@0.170.0";
+
+    function createRoundDotTexture() {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.65, "rgba(255,244,236,0.95)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function buildDotSphere(container, dotCount = 1350, radius = 0.86, dotSize = 0.044, camZ = 4.6) {
+      if (!container) return null;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(
+        40,
+        container.clientWidth / Math.max(1, container.clientHeight),
+        0.1,
+        100
+      );
+      camera.position.set(0, 0, camZ);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.appendChild(renderer.domElement);
+
+      const basePos = new Float32Array(dotCount * 3);
+      const curPos = new Float32Array(dotCount * 3);
+      const colors = new Float32Array(dotCount * 3);
+      const goldenRatio = (1 + Math.sqrt(5)) / 2;
+
+      for (let i = 0; i < dotCount; i++) {
+        const theta = (2 * Math.PI * i) / goldenRatio;
+        const phi = Math.acos(1 - (2 * (i + 0.5)) / dotCount);
+
+        const x = radius * Math.sin(phi) * Math.cos(theta);
+        const y = radius * Math.cos(phi);
+        const z = radius * Math.sin(phi) * Math.sin(theta);
+
+        basePos[i * 3] = x;
+        basePos[i * 3 + 1] = y;
+        basePos[i * 3 + 2] = z;
+
+        curPos[i * 3] = x;
+        curPos[i * 3 + 1] = y;
+        curPos[i * 3 + 2] = z;
+
+        const mix = (y / radius + 1) * 0.5;
+        colors[i * 3] = 1.0;
+        colors[i * 3 + 1] = 0.78 + mix * 0.2;
+        colors[i * 3 + 2] = 0.70 + (1 - mix) * 0.22;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(curPos, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: dotSize,
+        map: createRoundDotTexture(),
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const points = new THREE.Points(geo, mat);
+      scene.add(points);
+
+      const resize = () => {
+        const w = container.clientWidth;
+        const h = Math.max(1, container.clientHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      };
+      window.addEventListener("resize", resize);
+
+      return { scene, camera, renderer, points, geo, basePos, dotCount, dotSize, resize };
+    }
+
+    const landingRig = buildDotSphere(document.getElementById("landing-dots-canvas"), 1000, 0.84, 0.04, 4.6);
+    const chatRig = buildDotSphere(document.getElementById("lihua-dot-sphere"), 1450, 0.86, 0.046, 4.75);
+
+    window.__resizeLandingDots = () => landingRig && landingRig.resize();
+    window.__resizeLihuaDots = () => chatRig && chatRig.resize();
+
+    const clock = new THREE.Clock();
+
+    function stepDots(rig, t, mode) {
+      if (!rig) return;
+      const posAttr = rig.geo.getAttribute("position");
+      const arr = posAttr.array;
+      const base = rig.basePos;
+
+      const isSpeaking = mode === "speaking";
+      const isThinking = mode === "thinking";
+
+      const speed = isSpeaking ? 9.5 : (isThinking ? 5.0 : 2.0);
+      const amp = isSpeaking ? 0.11 : (isThinking ? 0.055 : 0.022);
+      const rotSpeedY = isSpeaking ? 0.45 : (isThinking ? 0.65 : 0.18);
+
+      rig.points.rotation.y += rotSpeedY * 0.016;
+      rig.points.rotation.x = Math.sin(t * 0.8) * 0.12;
+      rig.points.material.size = isSpeaking
+        ? rig.dotSize * (1.15 + Math.abs(Math.sin(t * 14)) * 0.28)
+        : (isThinking ? rig.dotSize * 1.08 : rig.dotSize);
+
+      for (let i = 0; i < rig.dotCount; i++) {
+        const i3 = i * 3;
+        const bx = base[i3];
+        const by = base[i3 + 1];
+        const bz = base[i3 + 2];
+
+        const wave = Math.sin(by * 5.8 + t * speed) * Math.cos(bx * 4.8 - t * (speed * 0.75));
+        const scale = 1 + wave * amp;
+
+        arr[i3] = bx * scale;
+        arr[i3 + 1] = by * scale;
+        arr[i3 + 2] = bz * scale;
+      }
+
+      posAttr.needsUpdate = true;
+      rig.renderer.render(rig.scene, rig.camera);
+    }
+
+    (function loop() {
+      requestAnimationFrame(loop);
+      const t = clock.getElapsedTime();
+      const mode = window.__lihuaSpeakState || "idle";
+      stepDots(landingRig, t, "idle");
+      stepDots(chatRig, t, mode);
+    })();
+  </script>
+</body>
+</html>

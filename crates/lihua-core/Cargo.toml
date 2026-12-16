@@ -1,0 +1,9 @@
+[package]
+name = "lihua-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+lihua-common = { path = "../lihua-common" }
+lihua-threat = { path = "../lihua-threat" }
+lihua-vision = { path = "../lihua-vision" }

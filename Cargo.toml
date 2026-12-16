@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/lihua-guard",
+    "crates/lihua-common",
+    "crates/lihua-core",
+    "crates/lihua-threat",
+    "crates/lihua-vision",
+    "crates/lihua-security",
+    "crates/lihua-observability",
+]

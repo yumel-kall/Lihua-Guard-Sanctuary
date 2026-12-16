@@ -1,0 +1,18 @@
+/target
+
+# Rahasia & Environment Variables
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*secret*
+*credentials*
+
+# Environment & Cache Lokal
+.venv/
+target/
+__pycache__/
+*.bak*
+data/*.csv
+data/*.json

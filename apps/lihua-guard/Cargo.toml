@@ -1,0 +1,9 @@
+[package]
+name = "lihua-guard"
+version = "0.10.0"
+edition = "2024"
+
+[dependencies]
+lihua-core = { path = "../../crates/lihua-core" }
+lihua-vision = { path = "../../crates/lihua-vision" }
+ort = { version = "2.0.0-rc.15", default-features = false, features = ["load-dynamic"] }

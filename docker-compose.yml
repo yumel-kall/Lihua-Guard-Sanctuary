@@ -1,0 +1,31 @@
+services:
+  lihua-guard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lihua-guard-core
+    restart: unless-stopped
+    environment:
+      - ORT_DYLIB_PATH=/app/lib/onnxruntime/lib/libonnxruntime.so
+      - RUST_LOG=info
+    ports:
+      - "8080:8080"
+    networks:
+      - lihua-net
+
+  lihua-web:
+    image: nginx:alpine
+    container_name: lihua-web-ui
+    restart: unless-stopped
+    volumes:
+      - ./apps/lihua-web:/usr/share/nginx/html:ro
+    ports:
+      - "3000:80"
+    depends_on:
+      - lihua-guard
+    networks:
+      - lihua-net
+
+networks:
+  lihua-net:
+    driver: bridge
